@@ -1,5 +1,7 @@
 # Build scripts for the EV3 Source image
 
+Documentation: <https://docs.sourceacademy.org>.
+
 This repository contains scripts used to build a customised EV3 image containing Sling, Sinter, and Pynter (Python support).
 
 If you want to know exactly how the build process works, read the [GitHub workflow](.github/workflows/build.yml).
