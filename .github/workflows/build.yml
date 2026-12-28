@@ -18,7 +18,7 @@ jobs:
       # builder doesn't impose this restriction.
       DOCKER_BUILDKIT: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: recursive
       - name: install brickstrap dependencies
@@ -52,31 +52,18 @@ jobs:
         run: sudo chmod 755 /boot/vmlinuz*
       - name: build image
         run: ./build_image.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ github.event_name == 'workflow_dispatch' }}
         with:
           name: image
           path: ev3-source.img.zip
           if-no-files-found: error
-      - id: create_release
-        uses: actions/create-release@v1
+      - name: name the release asset after the tag
         if: ${{ github.event_name == 'push' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mv ev3-source.img.zip "ev3-source-$GITHUB_REF_NAME.img.zip"
+      - uses: softprops/action-gh-release@v3
+        if: ${{ github.event_name == 'push' }}
         with:
-          tag_name: ${{ github.ref }}
-          release_name: ${{ github.ref }}
-          body: ""
           draft: true
-      - id: tag_name
-        if: ${{ github.event_name == 'push' }}
-        run: echo ::set-output name=TAG_NAME::${GITHUB_REF#refs/tags/}
-      - uses: actions/upload-release-asset@v1
-        if: ${{ github.event_name == 'push' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./ev3-source.img.zip
-          asset_name: ev3-source-${{ steps.tag_name.outputs.TAG_NAME }}.img.zip
-          asset_content_type: application/zip
+          files: ev3-source-${{ github.ref_name }}.img.zip
+          fail_on_unmatched_files: true
